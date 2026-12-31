@@ -1,19 +1,27 @@
 /* 도형 숨바꼭질: 같이하기 (방 코드로 연결). 방장 기기가 심판을 본다.
    학생 기기 → 방장: join, me, shot, whistle, ready / 방장 → 모두: room, start, pos, hunt, found, splat, peek, end */
 window.Net=function(G){
-const PRE='dohyeong-sumbakkokjil-v2scan-',MAX=30,now=()=>performance.now(),num=(v,a,b)=>{v=+v;return v>=a&&v<=b?v:v>b?b:a},r2=v=>Math.round(v*100)/100;
+const PRE='dohyeong-sumbakkokjil-v3dock-',MAX=30,now=()=>performance.now(),num=(v,a,b)=>{v=+v;return v>=a&&v<=b?v:v>b?b:a},r2=v=>Math.round(v*100)/100;
 const clean=s=>String(s??'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8)||'친구';
 let peer=null,host=false,conn=null,myId=0,players=new Map(),nextId=1,phase='lobby',until=0,opts=null,lastMe='',lastAll=0,lastHost=0,hintAt=0,timer=null,code='',playing=false,nick='',again=0,token=0,lastTick=0;
 const send=(c,m)=>{try{if(c&&c.open)c.send(m)}catch(e){}};
 const all=(m,not)=>{for(const p of players.values())if(p.c&&p.id!=not)send(p.c,m)};
 const list=()=>[...players.values()].map(p=>({id:p.id,name:p.name,role:p.role,watch:p.watch}));
 // 남의 기기에서 온 값은 범위를 확인하고 쓴다
-const state=a=>({x:num(a[0],-27,27),y:num(a[1],0,14),z:num(a[2],-27,27),s:Math.round(num(a[3],-1,7)),hex:/^#[0-9a-f]{6}$/i.test(a[4])?a[4]:'#ffffff',p:Math.round(num(a[5],0,2)),k:Math.round(num(a[6],0,2)),yaw:num(a[7],-1e4,1e4),mv:a[8]?1:0});
-const pack=s=>[r2(s.x),r2(s.y),r2(s.z),s.s,s.hex,s.p,s.k,r2(s.yaw),s.mv?1:0];
+const state=a=>({x:num(a[0],-27,27),y:num(a[1],0,14),z:num(a[2],-27,27),s:Math.round(num(a[3],-1,7)),hex:/^#[0-9a-f]{6}$/i.test(a[4])?a[4]:'#ffffff',p:Math.round(num(a[5],0,2)),k:Math.round(num(a[6],0,2)),yaw:num(a[7],-1e4,1e4),mv:a[8]?1:0,dock:Number.isInteger(a[9])&&a[9]>0&&a[9]<=40?a[9]:0});
+const pack=s=>[r2(s.x),r2(s.y),r2(s.z),s.s,s.hex,s.p,s.k,r2(s.yaw),s.mv?1:0,s.dock||0];
 
 /* ----- 방장 ----- */
+function ingest(p,a){
+ const next=state(a);
+ if(next.dock&&(p.role!='hide'||!G.acceptDock(next)||[...players.values()].some(q=>q!==p&&q.role=='hide'&&q.st?.dock===next.dock))){
+ if(p.c)send(p.c,{t:'busy',id:next.dock});else G.rejectDock(next.dock);
+ return
+ }
+ p.st=next;p.dirty=true
+}
 function hostMsg(p,m){if(!m||typeof m!='object')return;p.seen=now();
- if(m.t=='me'&&Array.isArray(m.a)){p.st=state(m.a);p.dirty=true}
+ if(m.t=='me'&&Array.isArray(m.a)){ingest(p,m.a)}
  if(m.t=='ready'&&phase=='prep'){p.ready=true;checkReady()}
  if(m.t=='whistle'&&phase=='hunt'&&p.role=='hide'&&now()-(p.wh||0)>5000){p.wh=now();peek(p,true)}
  if(m.t=='shot'&&phase=='hunt'&&p.role=='seek'&&now()-(p.shot||0)>350){p.shot=now();
@@ -30,7 +38,7 @@ function begin(o){opts=o;const A=[...players.values()],on=A.filter(p=>!p.watch);
  // 술래를 적게 해 본 사람부터 술래
  const n=Math.max(1,Math.min(on.length-1,o.seekers));on.map(p=>[p,p.turns+Math.random()*.9]).sort((a,b)=>a[1]-b[1]).forEach(([p],i)=>{p.role=i<n?'seek':'hide';if(i<n)p.turns++});
  A.forEach(p=>{if(p.watch)p.role='watch';p.found=p.ready=false;p.original=p.role;p.at=p.hits=p.bonus=p.lookMs=p.cool=p.shot=p.wh=0;p.st=null;p.nextPeek=now()+o.prep*1000+rnd(9,20)*1000});
- phase='prep';until=now()+o.prep*1000;hintAt=until+15000;const roles=A.map(p=>[p.id,p.role]),props=G.make(o.map);
+ lastMe="";phase='prep';until=now()+o.prep*1000;hintAt=until+15000;const roles=A.map(p=>[p.id,p.role]),props=G.make(o.map);
  for(const p of A)if(p.c)send(p.c,{t:'start',map:o.map,props,roles,left:o.prep,ink:o.ink,scan:o.scan,quiz:!!o.quiz});G.start({map:o.map,roles,left:o.prep,ink:o.ink,scan:o.scan,quiz:!!o.quiz},myId,true);G.room(list(),myId,host,code,phase);return''}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let judgeT=0;
@@ -46,12 +54,12 @@ function posAll(full){const P=[...players.values()].filter(p=>p.st&&p.role!='wat
 const paused=t=>{const g=t-lastTick;lastTick=t;return g>3000};
 function hostTick(){const t=now(),me=players.get(myId);if(!me)return;if(paused(t))for(const p of players.values())p.seen=t;
  for(const p of[...players.values()])if(p.c&&t-p.seen>20000)drop(p);
- if(phase=='prep'||phase=='hunt'){const s=pack(G.mine()),k=JSON.stringify(s);if(k!=lastMe){lastMe=k;me.st=state(s);me.dirty=true}G.clock((until-t)/1000);const full=t-lastAll>2500;if(full)lastAll=t;posAll(full);
+ if(phase=='prep'||phase=='hunt'){const s=pack(G.mine()),k=JSON.stringify(s);if(k!=lastMe){lastMe=k;ingest(me,s)}G.clock((until-t)/1000);const full=t-lastAll>2500;if(full)lastAll=t;posAll(full);
   if(phase=='prep'&&t>until)hunt();else if(phase=='hunt'){const H=[...players.values()].filter(p=>p.role=='hide');if(t-judgeT>=250){
  const delta=Math.min(400,t-judgeT);judgeT=t;
  const seekers=[...players.values()].filter(p=>p.role=='seek'&&p.st);
  for(const p of H){if(!p.st)continue;
- const q=G.disguise(p.st),gap=q>=.9?Infinity:q>=.7?25000:q>=.4?15000:7000;
+ const q=G.disguise(p.st),gap=q>=.9?Infinity:q>=.7?35000:q>=.4?22000:12000;
  if(t-p.lastPeek>=gap){p.lastPeek=t;peek(p,false)}
  if(t<p.cool)continue;
  let val=0;for(const a of seekers)val=Math.max(val,G.risk(a.st,p.st));
@@ -64,7 +72,7 @@ function hostTick(){const t=now(),me=players.get(myId);if(!me)return;if(paused(t
 /* ----- 학생 ----- */
 function clientMsg(m){if(!m||typeof m!='object')return;lastHost=now();
  if(['hunt','pos','found','splat','peek','end'].includes(m.t)&&!playing)return;
- if(m.t=='hi'){again=0;playing=false;myId=m.id;phase=m.phase;G.joined(code)}
+ if(m.t=='busy'&&playing)G.rejectDock(m.id);if(m.t=='hi'){again=0;playing=false;myId=m.id;phase=m.phase;G.joined(code)}
  if(m.t=='no')stop(String(m.why||'들어갈 수 없어요.').slice(0,60));
  if(m.t=='kick')stop('방장이 방에서 내보냈어요.');
  if(m.t=='room'&&Array.isArray(m.l)){phase=m.phase;players=new Map(m.l.slice(0,MAX+1).map(p=>[+p.id,{id:+p.id,name:clean(p.name),role:p.role,watch:!!p.watch}]));G.room(list(),myId,false,code,phase)}
