@@ -1,7 +1,7 @@
 /* 도형 숨바꼭질: 같이하기 (방 코드로 연결). 방장 기기가 심판을 본다.
    학생 기기 → 방장: join, me, shot, whistle, ready / 방장 → 모두: room, start, pos, hunt, found, splat, peek, end */
 window.Net=function(G){
-const PRE='dohyeong-sumbakkokjil-v32lines-',MAX=30,now=()=>performance.now(),num=(v,a,b)=>{v=+v;return v>=a&&v<=b?v:v>b?b:a},r2=v=>Math.round(v*100)/100;
+const PRE='dohyeong-sumbakkokjil-v33themes-',MAX=30,now=()=>performance.now(),num=(v,a,b)=>{v=+v;return v>=a&&v<=b?v:v>b?b:a},r2=v=>Math.round(v*100)/100;
 const clean=s=>String(s??'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8)||'친구';
 let peer=null,host=false,conn=null,myId=0,players=new Map(),nextId=1,phase='lobby',until=0,opts=null,lastMe='',lastAll=0,lastHost=0,hintAt=0,timer=null,code='',playing=false,nick='',again=0,token=0,lastTick=0;
 const send=(c,m)=>{try{if(c&&c.open)c.send(m)}catch(e){}};

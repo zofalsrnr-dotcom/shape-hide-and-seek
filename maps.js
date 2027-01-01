@@ -61,7 +61,31 @@ function hops(c,x,z,dx,dz,hex,trim){[.9,1.8,2.7].forEach((h,i)=>{const X=x+dx*i*
 function play(c){const th=c.look,trim=TRIM[th],D=c.D,hh=5.4;outer(c,hh,trim);
  for(const[sx,sz,q]of S){const hex=c.z[q][1];for(const[a,b]of[[3,8],[13.5,27]]){R(c,sx,sz,a,b,0,.4,0,2.6,hex);R(c,sx,sz,0,.4,a,b,0,2.6,hex)}
   // 가운데 단상
-  R(c,sx,sz,8,15,8,15,0,.42,trim);R(c,sx,sz,9,14,9,14,0,.84,hex);surf(c,q,sx,sz,9.2,13.8,9.2,13.8,.84,3);
+  if(th===1){
+   // Stepped sanctuary with a processional path and two banded pillars.
+   for(let i=0;i<4;i++)R(c,sx,sz,8+i*.74,15-i*.74,8+i*.74,15-i*.74,0,.4*(i+1),[trim,hex,'#c08a52','#eac890'][i]);
+   surf(c,q,sx,sz,10.3,12.7,10.3,12.7,1.6,2);
+   for(const a of [9,14]){
+    const x=sx*a,z=sz*18.2;
+    R(c,sx,sz,a-.63,a+.63,17.57,18.83,0,3.9,'#dfae73');
+    for(const y of [.2,3.42,3.83])D.add(rbox(1.53,.25,1.53,.05),y===3.42?'#175573':trim,x,y,z);
+    D.add(cyl(.6,.74,.21,12),'#ffc449',x,4.03,z)
+   }
+  }else if(th===2){
+   // Two offset chocolate bars separated by a walkable aisle.
+   for(const [z,y] of [[9.1,.42],[13.8,.86]]){
+    R(c,sx,sz,8,15,z-1.17,z+1.17,0,y-.13,'#713423');
+    for(let k=0;k<4;k++)R(c,sx,sz,8.04+k*1.74,9.7+k*1.74,z-1.13,z+1.13,y-.15,y,k%2?'#ad6041':'#8b452e');
+    surf(c,q,sx,sz,8.2,14.8,z-1,z+1,y,2);
+   }
+   for(const a of [8.8,14.2]){
+    const x=sx*a,z=sz*18.5;
+    R(c,sx,sz,a-.22,a+.22,18.28,18.72,0,3,trim);
+    D.add(cyl(1.11,1.11,.46,32),trim,x,3.26,z,{rx:PI/2});
+    const spiral=Array.from({length:49},(_,i)=>{const t=i*.28,r=.06+.019*i;return [x+r*Math.cos(t),3.26+r*Math.sin(t),z-sz*.245]});
+    D.add(tube(spiral,.096,54,6),a<10?'#ed3975':'#48cbad',0,0,0,{kind:'gloss'})
+   }
+  }else{R(c,sx,sz,8,15,8,15,0,.42,trim);R(c,sx,sz,9,14,9,14,0,.84,hex);surf(c,q,sx,sz,9.2,13.8,9.2,13.8,.84,3)}
   keep(c,sx,sz,7,14.5,0,3.2);keep(c,sx,sz,0,3.2,7,14.5);keep(c,sx,sz,0,4,0,4);
   if(sx==sz)hops(c,sx*1.4,sz*15.2,0,sz,c.z[q][2],trim)}
  decks(c,trim);

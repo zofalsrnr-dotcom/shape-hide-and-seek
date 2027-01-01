@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>도형 숨바꼭질 3D · V3.2</title>
+<title>도형 숨바꼭질 3D · V3.3</title>
 <meta name="claude:search" content="3D 숨바꼭질 게임. 하얀 카멜레온이 도형 특징 퀴즈를 맞혀 정삼각형, 마름모, 정육각형 같은 평면도형으로 변신하고 주변 색을 복사해 로봇 술래를 속인다. 놀이방, 박물관, 피라미드 안 등 2층이 있는 넓은 맵 다섯 곳이 있다. 숨기, 찾기, 방 코드로 친구들과 각자 기기에서 같이하는 모드가 있다. 프롭 헌트, 위장 숨바꼭질 장르. Shape prop hunt hide and seek.">
 
 <style>
@@ -93,12 +93,28 @@ body.touch kbd{display:none}
  <div><span id="penHint"></span><b id="lineCount"></b></div>
  <div><input type="color" id="penColor" value="#193453" aria-label="선 색상"><button id="sampleLine">색 추출</button><button id="penWidth">보통 선</button><button id="undoLine">한 획 취소</button><button id="eraseLines">모두 지우기</button><button id="penDone">완료</button></div>
 </section>
+<style>
+#bodyPalette{position:fixed;z-index:8;right:max(12px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(300px,94vw);max-height:calc(100dvh - 24px);overflow:auto;padding:14px 16px;border-radius:20px;background:#112746f7;color:#fff;box-shadow:0 10px 35px #00153555;font-size:15px}
+#bodyPalette header,#bodyPalette footer,#bodyPalette label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bodyPalette button{padding:4px 10px;min-height:36px;font-size:15px}
+#bodyPalette header button{background:#84f5de}
+#bodyPalette #swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px 1px 14px}
+#bodyPalette #swatches button{border:2px solid #ffffff55;min-height:38px;border-radius:10px}
+#bodyPalette #swatches button[aria-pressed=true]{outline:2px solid white;outline-offset:2px;box-shadow:inset 0 0 0 2px #152e51}
+#bodyColor{width:58px;height:38px;border:0;border-radius:8px;background:#fff;padding:2px;cursor:pointer}
+@media(max-width:680px){#acts #chipb{font-size:13px;padding:0 5px}#chip{width:16px;height:16px}}
+</style>
+<section id="bodyPalette" hidden aria-label="몸 색 고르기">
+ <header><strong>몸 색 고르기</strong><button id="colorDone">완료</button></header>
+ <div id="swatches"></div>
+ <footer><label>직접 선택<input id="bodyColor" type="color" value="#ffffff"></label><button id="whiteBody">흰색으로</button></footer>
+</section>
 <div id="panel" hidden>
   <div id="pairbar"><button id="dock">붙이기 · B</button><button id="reaim" hidden>다시 배치</button><button id="duplicate">복사 · C</button><button id="merge" hidden>하나로</button><span id="span31" hidden></span></div><div id="shapes"></div>
   <div id="acts">
     <button id="small">작게 <kbd>Q</kbd></button><button id="big">크게 <kbd>E</kbd></button>
     <button id="turn">돌리기 <kbd>R</kbd></button><button id="pat">무늬 <kbd>T</kbd></button><button id="penOpen">선 긋기</button>
-    <button id="whistle">휘파람 <kbd>F</kbd></button><button id="chipb" aria-label="하얀색으로 되돌리기"><span id="chip"></span>색</button>
+    <button id="whistle">휘파람 <kbd>F</kbd></button><button id="chipb" aria-expanded="false" aria-controls="bodyPalette"><span id="chip"></span>색 고르기</button>
   </div>
 </div>
 
@@ -125,7 +141,7 @@ h1{font-size:clamp(44px,9vw,76px);line-height:1;margin:0;font-weight:400;color:#
 #cover.clear{background:none;align-items:flex-end}#cover.clear>div{margin:auto auto 0;background:var(--ink);padding:22px 28px;border-radius:24px}
 </style>
 <div id="menu"><div>
-  <div id="edition"><b>3D · V3.2</b> SHAPE HIDE &amp; SEEK</div><h1>도형 숨바꼭질</h1>
+  <div id="edition"><b>3D · V3.3</b> SHAPE HIDE &amp; SEEK</div><h1>도형 숨바꼭질</h1>
   <p id="lead">도형을 복사해 벤치의 두 다리로 숨어 보세요!</p>
   <div id="modes">
     <button data-mode="hide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 20L12 4L21 20ZM12 11v4"/></svg><strong>숨기</strong><span>로봇 술래를 끝까지 속이기</span></button>
@@ -144,9 +160,9 @@ h1{font-size:clamp(44px,9vw,76px);line-height:1;margin:0;font-weight:400;color:#
     <li>붙이기(B)를 누르고 가까운 벽이나 기물의 옆면을 눌러 위치를 정해요. ‘여기에 붙이기’로 확정한 다음 방향키나 조이스틱으로 움직여요. Q/E로 크기, R로 각도, T로 무늬를 바꿔요.</li>
     <li>변신한 뒤 ‘선 긋기’를 누르면 보이는 도형에 직선을 그릴 수 있어요. ‘색 추출’로 주변 물건을 누르거나 직접 색을 고르고, 손가락이나 마우스로 끌어 보세요. 선은 도형 안에만 남아요. 다 그리면 ‘완료’를 누르세요.</li>
     <li>복사(C) 문제를 맞히면 같은 도형이 하나 더 생겨요. 전환(C)으로 하나씩 움직여서 벤치 아래에 다리를 만들어 보세요. 두 도형은 3m 안에 있어야 하고 어느 쪽이든 맞으면 잡혀요. ‘하나로’를 누르면 선택한 쪽만 남아요.</li>
-    <li>숨을 때: 물건이나 벽을 콕 누르면 그 색이 내 몸에 칠해져요. 도형은 1~8, 원래 모습은 0</li>
+    <li>숨을 때: 물건이나 벽을 누르면 색을 복사해요. 색 고르기(P)에서 주변 색을 고르거나 원하는 색을 직접 정할 수도 있어요. 도형은 1~8, 원래 모습은 0</li>
     <li>같이하기: 한 명이 방을 만들고, 친구들은 방 코드 숫자 5개나 QR로 들어와요. 들킨 친구는 술래가 돼요</li>
-    <li>도형 퀴즈: 처음 고르는 도형은 특징 문제를 맞혀야 변신해요. 문제를 푸는 동안 숨는 시간은 멈춰요 (같이하기는 계속 흘러요)</li>
+    <li>도형 퀴즈: 변신 문제를 틀리면 풀이 뒤에 같은 도형의 새 문제가 나와요. 복사 문제는 ‘다른 문제 풀기’를 눌러 바로 다시 도전할 수 있어요. 문제를 푸는 동안 숨는 시간은 멈춰요 (같이하기는 계속 흘러요)</li>
     <li>찾을 때: 수상한 도형을 콕 누르면 쏴요. 가운데 조준은 스페이스바로 쏴요. 탐지 버튼 또는 G로 8m 안의 단서를 확인해요</li>
     <li>휘파람: 혼자 숨기는 100점, 같이하기는 소리로 술래를 유인해요</li>
   </ul></details>
@@ -156,7 +172,7 @@ h1{font-size:clamp(44px,9vw,76px);line-height:1;margin:0;font-weight:400;color:#
 #quiz>div{width:min(560px,100%);background:#fff;border-radius:24px;padding:20px;display:grid;gap:12px}
 #qh{display:flex;gap:14px;align-items:center}#qh svg{width:64px;height:64px;fill:var(--sun);stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;flex:none;overflow:visible}#qh span{font-size:18px}
 #qq{margin:0;font-size:25px;line-height:1.3;word-break:keep-all}#qa{display:grid;gap:8px}
-#qa button{background:#eef2fb;min-height:56px;padding:8px 16px;font-size:20px;text-align:left;word-break:keep-all}#qa .ok{background:#4fbf73}#qa .no{background:#f7b5aa}
+#qa button{background:#eef2fb;min-height:56px;padding:8px 16px;font-size:20px;text-align:left;word-break:keep-all}#qa button:disabled{opacity:1;color:var(--ink);cursor:default}#qa .ok{background:#4fbf73}#qa .no{background:#f7b5aa}
 #qw{margin:0;min-height:1.5em;font-size:18px;word-break:keep-all}#quiz .row{display:flex;gap:8px;flex-wrap:wrap}#quiz .row button{background:#eef2fb;padding:0 18px}#qn{background:var(--sun)!important}
 </style>
 <div id="quiz" hidden role="dialog" aria-labelledby="qq"><div><div id="qh"><svg viewBox="0 0 32 32" id="qs" aria-hidden="true"></svg><span id="qt"></span></div><p id="qq"></p><div id="qa"></div><p id="qw" role="status"></p><div class="row"><button id="qn" hidden>다른 문제 풀기</button><button id="qx">그만두기</button></div></div></div>
@@ -232,10 +248,10 @@ h1{font-size:clamp(44px,9vw,76px);line-height:1;margin:0;font-weight:400;color:#
 <div id="kit" hidden><div id="tank"><span id="ink"></span><div id="cells"></div></div><button id="scan"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="14"/><circle cx="16" cy="16" r="8"/><path d="M16 16L28 9A14 14 0 0 0 16 2Z" fill="#65ffca"/><circle cx="9" cy="21" r="2" fill="white"/></svg><span id="scanText">도형 탐지</span></button><div id="readout" hidden role="status"></div></div>
 <script src="lib.js"></script>
 <script src="art.js"></script>
-<script src="maps.js"></script>
+<script src="maps.js?v=33"></script>
 <script src="quiz.js"></script>
 <script src="netlib.js"></script>
-<script src="net.js?v=32"></script>
+<script src="net.js?v=33"></script>
 <script>
 {
 const $=i=>document.getElementById(i),T=window.THREE,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -428,7 +444,7 @@ function furnishings(){
  function object(x,z,ry,y0,kind){
  const D=A.Decor(),sin=Math.sin(ry),cos=Math.cos(ry);
  const point=(u,y,v)=>[x+cos*u+sin*v,y+y0,z-sin*u+cos*v];
- const put=(g,c,u,y,v,roll=0,rx=0)=>D.add(g,c,...point(u,y,v),{ry,rz:roll,rx,kind:'gloss'});
+ const put=(g,c,u,y,v,roll=0,rx=0)=>D.add(g,c,...point(u,y,v),{ry,rz:roll,rx,kind:map===3?'matte':'gloss'});
  const box=(u,y,v,w,h,d,c,r=.05,a=0)=>put(A.rbox(w,h,d,Math.min(r,w*.4,h*.4,d*.4),2),c,u,y,v,a);
  const disk=(u,y,v,r,d,c)=>put(A.cyl(r,r,d,24),c,u,y,v,0,Math.PI/2);
  const stud=(u,y,v,r,c)=>put(A.ball(r,12),c,u,y,v);
@@ -436,7 +452,133 @@ function furnishings(){
   const [X,Y,Z]=point(u,y,v),d={id:sockets.size+1,name,base:y0,x:X,y:Y,z:Z,s,k,p,hex,yaw:ry};
   const o=shapeMesh(d);o.position.set(X,Y,Z);o.userData={hex,prop:d,seat:d};d.mesh=o;sockets.set(d.id,d);world.add(o);
  };
- const b=world.children.length;
+  // Themed landmarks use the same replaceable shape sockets as the playroom.
+ function landmark(){
+  const sand='#efc381',stone='#bd713e',lapis='#194d73',jade='#16a9a4',sun='#ffd154',ink='#392837',
+        cream='#fff3d9',choc='#743724',berry='#ef396e',mint='#50d4b5',lilac='#b58bf3',wafer='#eda354';
+  const sides=[-1,1],row=[-1,0,1],pi=Math.PI;
+  const rod=(u,y,v,rt,rb,h,c,n=16)=>put(A.cyl(rt,rb,h,n),c,u,y,v);
+  const oval=(u,y,v,w,h,d,c,angle=0)=>D.add(A.ball(1,16),c,...point(u,y,v),{ry,rz:angle,s:[w,h,d],kind:map===4?'gloss':'matte'});
+
+  const facing=kind<4;
+  if(facing){
+   const [w,h]= (map===3?[[1.62,3.9],[1.95,2.44],[1.38,4.25],[1.9,3.5]]:[[1.45,3.98],[1.93,3.62],[1.72,4.02],[1.94,3.58]])[kind];
+   addBox(x-w,x+w,z-.75,z+.75,0,h,paint,false);
+   keeps.push([x-w-.3,x+w+.3,z-3.3,z+3.3,0]);
+  }else{
+   const dx=Math.abs(cos)*2.12+Math.abs(sin)*3.9,dz=Math.abs(sin)*2.12+Math.abs(cos)*3.9;
+   keeps.push([x-dx,x+dx,z-dz,z+dz,y0]);
+  }
+  if(map===3){
+   if(kind===0){ // Sandstone guardian with a striped headdress
+    box(0,.19,0,3.28,.38,1.65,stone);box(0,.92,0,2.12,1.2,1.14,sand,.21);
+    for(const a of sides){
+     box(1.08*a,.69,.34,.91,.68,1.27,sand,.2);
+     for(let i=-1;i<=1;i++)oval(1.08*a+i*.23,.62,.96,.115,.16,.09,stone);
+     box(a*.95,2.42,0,.56,2,1,lapis,.12,a*.14);
+     for(let i=0;i<5;i++)box(a*(1.04-i*.041),1.67+.33*i,.515,.51,.09,.04,sun);
+     slot('수호상 귀걸이',a*1.14,1.09,.75,4,jade)
+    }
+    box(0,2.68,0,1.6,1.55,1.24,sand,.35);
+    box(0,3.5,0,2.33,.39,1.21,lapis,.16);box(0,3.38,.63,2.14,.1,.05,sun);
+    disk(0,3.57,.69,.25,.1,sun);disk(0,3.57,.77,.13,.08,jade);
+    for(const a of sides){oval(a*.36,2.89,.629,.26,.105,.048,lapis,a*.12);disk(a*.36,2.9,.688,.06,.03,sun)}
+    box(0,2.67,.67,.15,.28,.17,stone);box(0,2.37,.646,.44,.068,.08,ink);
+    box(0,1.63,.1,1.82,.52,1.18,lapis);slot('수호상 목걸이',0,1.11,.86,7,sun)
+   }else if(kind===1){ // Reliquary
+    box(0,1.01,0,3.72,1.84,1.4,'#883e26',.12);
+    box(0,2.03,0,3.84,.8,1.45,lapis,.32);
+    for(const y of [.18,1.53,1.7])box(0,y,0,3.91,.13,1.56,sun);
+    for(const a of sides){
+     box(1.7*a,1.22,0,.24,2.32,1.56,sun);
+     for(let i=0;i<5;i++)disk(a*1.7,.4+i*.43,.81,.053,.045,stone);
+     slot('보물 상자 보석',a*1.04,.42,.91,4,jade)
+    }
+    box(0,1.37,.78,1.02,1.35,.18,ink);
+    slot('보물 상자 자물쇠',0,.94,1.05,6,sun);
+    for(const a of row)disk(a*1.01,2.08,.76,.13,.08,sun)
+   }else if(kind===2){ // Sun obelisk
+    for(let i=0;i<3;i++)box(0,.14+i*.27,0,2.76-.39*i,.28,1.55-.09*i,i===1?lapis:stone);
+    box(0,2.13,0,1.62,2.74,1.24,sand);
+    for(const a of sides)box(a*.73,2.1,.63,.105,2.68,.055,lapis);
+    for(const y of [.84,1.63,2.53,3.43])box(0,y,0,1.81,.09,1.35,sun);
+    put(new T.ConeGeometry(1.18,.83,4).rotateY(pi/4),sun,0,3.87,0);
+    slot('태양탑 하단',0,.9,.81,5,stone);
+    slot('태양탑 인장',0,1.67,.81,7,lapis);
+    slot('태양탑 문양',0,2.56,.81,1,jade)
+   }else if(kind===3){ // Oasis well
+    box(0,.69,0,3.45,1.38,1.25,stone,.14);box(0,1.38,0,3.65,.18,1.5,sand);
+    box(0,1.49,0,3.24,.05,1.12,jade);
+    for(const a of sides){rod(a*1.47,2.23,0,.12,.15,1.8,ink);box(a*1.46,2.86,0,.48,.18,.6,sun)}
+    box(0,2.98,0,3.76,.22,1.25,lapis);
+    for(let i=-4;i<=4;i++)box(i*.41,3.22,0,.405,.33,1.42,i%2?jade:ivory,.08);
+    rod(0,2.31,0,.03,.03,1.18,ink);rod(0,1.91,0,.35,.25,.45,sand);
+    for(const a of row)slot('오아시스 우물 타일',a*1.09,.32,.81,a?3:2,a?jade:sun)
+   }else if(kind===4){
+    disk(0,1.45,.14,1.03,.23,lapis);disk(0,1.45,.28,.91,.09,sun);
+    for(let i=0;i<16;i++){const a=i*pi/8;box(.77*Math.sin(a),1.45+.77*Math.cos(a),.346,.084,.19,.04,stone,.01,-a)}
+    slot('벽화 태양',0,1.02,.52,7,jade);
+    for(const a of sides){for(let k=0;k<3;k++)box(a*1.36,1.16+k*.27,.13,1.11,.22,.22,k%2?lapis:sun,.06,a*.23);
+     slot('벽화 날개',a*1.37,1.15,.4,4,ivory)}
+   }else{
+    box(0,1.37,.09,3.85,1.97,.17,sand);for(const y of [.49,2.21])box(0,y,.21,3.86,.15,.11,stone);
+    for(const a of row){box(a*1.18,1.36,.2,1.08,1.49,.12,lapis);
+     slot('벽 상형문자',a*1.18,a===0?.8:1,.43,a===0?0:3,a===0?sun:jade)}
+   }
+  }else if(kind===0){ // Gumball dispenser
+   box(0,.78,0,2.36,1.56,1.43,berry,.28);box(0,.18,0,2.73,.28,1.52,choc,.12);
+   box(0,1.64,0,2.68,.25,1.49,cream,.11);
+   oval(0,2.58,0,1.44,1.12,.66,'#a4f0f7');
+   for(let i=-3;i<=3;i++)for(let k=0;k<3;k++)if(Math.abs(i)+Math.abs(k-1)<4)
+    stud(i*.366,2.21+k*.375,.48,.205,[berry,mint,sun,lilac,ivory][(i+5+2*k)%5]);
+   oval(0,3.56,0,.85,.23,.63,berry);stud(0,3.84,0,.18,sun);
+   slot('캔디 자판기 배출구',0,.42,.89,5,choc);
+   for(const a of sides)slot('캔디 자판기 단추',a*.86,1.1,.9,4,sun)
+  }else if(kind===1){ // Layer cake
+   for(let k=0;k<3;k++){
+    const w=3.78-.82*k,y=.58+k*.94;
+    box(0,y,0,w,.98,1.38,k===1?berry:wafer,.22);box(0,y+.14,0,w+.04,.12,1.4,cream);
+    box(0,y+.43,0,w+.07,.23,1.47,cream,.1);
+    for(let i=-3;i<=3;i++)oval(i*w/7,y+.35,.7,w/13,.11+.035*(i%2+1),.1,cream);
+   }
+   for(const a of sides){slot('케이크 젤리',a*1.1,.16,.95,6,berry);stud(a*.65,3.1,0,.23,berry)}
+   slot('케이크 초콜릿',0,1.22,.96,7,choc);
+   rod(0,3.24,0,.106,.106,.63,mint);oval(0,3.69,0,.115,.205,.12,sun)
+  }else if(kind===2){ // Popsicle trio
+   for(const a of row){
+    const y=a===0?2.68:2.12;
+    box(a*1.12,.91,0,.34,1.8,.21,wafer,.1);
+    box(a*1.12,y,0,1.07,2.49,.96,a===0?lilac:a<0?berry:mint,.38);
+    box(a*1.12,y+.83,0,1.09,.87,.98,choc,.34);
+    for(let i=-1;i<=1;i++)box(a*1.12+i*.2,y+.72+(i%2)*.09,.5,.07,.2,.04,i?cream:sun,.018,i*.56);
+    slot('아이스바 과즙 조각',a*1.12,y-.86,.65,a?4:1,a?cream:sun)
+   }
+  }else if(kind===3){ // Gelato cart
+   for(const a of sides){
+    disk(a*1.18,.52,.41,.52,.29,choc);disk(a*1.18,.52,.58,.37,.08,cream);disk(a*1.18,.52,.63,.14,.05,berry);
+    rod(a*1.61,2.42,0,.069,.069,1.86,choc)
+   }
+   box(0,1.37,0,3.56,1.11,1.33,mint,.13);box(0,1.96,0,3.78,.17,1.48,cream);
+   for(const a of row){slot('아이스크림 수레 장식',a*1.1,.99,.86,2,a?cream:berry);
+    rod(a*.77,2.24,0,.26,.1,.47,wafer);stud(a*.77,2.57,0,.31,a===0?berry:a<0?lilac:mint)}
+   for(let i=-4;i<=4;i++){box(i*.42,3.37,0,.43,.4,1.54,i%2?berry:cream,.14);disk(i*.42,3.24,.73,.21,.11,i%2?berry:cream)}
+  }else if(kind===4){
+   for(const a of row){
+    disk(a*1.24,1.43,.17,.62,.23,cream);
+    for(let i=0;i<8;i++){const k=i*pi/4;box(a*1.24+.39*Math.sin(k),1.43+.39*Math.cos(k),.297,.16,.41,.035,a?berry:mint,.015,-k+.32)}
+    slot('벽 박하사탕',a*1.24,1.01,.5,a?7:6,a?berry:mint)
+   }
+  }else{
+   box(0,1.43,.1,3.86,1.91,.18,choc,.08);
+   for(const a of row){
+    box(a*1.23,1.44,.23,1.14,1.56,.18,'#ad5b36',.09);
+    slot('벽 초콜릿 토핑',a*1.23,a===0?.94:1.1,.5,a?5:4,a?cream:berry)
+   }
+  }
+ }
+
+ if(map===3||map===4)landmark();
+ else{
  if(kind<4){
  const w=[1.62,2.02,1.63,1.78][kind],ht=[4.1,2.96,3.9,3.58][kind];
  addBox(x-w,x+w,z-.68,z+.68,0,ht,dark,false);
@@ -491,9 +633,12 @@ function furnishings(){
   for(const u of [-1,0,1])slot('벽면 모자이크',u,1,.42,u===0?7:4,u===0?gold:ivory);
   for(let i=-5;i<=5;i++)for(const y of [.72,2.19])disk(i*.275,y,.25,.045,.035,paint)
  }}
+ }
  const group=new T.Group();D.finish(group);for(const o of [...group.children]){o.userData.hex=dark;o.userData.fixture=true;world.add(o)}
  }
- const X=map===1?10.3:map===2?14.2:5.45,Z=map===1?8.1:map===2?5.8:6.55;
+ const [X,Z]=map===3?[[5.6,6.6],[16.8,6],[5.4,12.6],[11.6,17.2]][j]:
+ map===4?[[5.5,6.55],[5.6,13.6],[16.8,5.6],[5.9,6.3]][j]:
+ map===1?[10.3,8.1]:map===2?[14.2,5.8]:[5.45,6.55];
  object(sx*X,sz*Z,sz<0?0:Math.PI,0,j);
  if(map===1||map===2)object(sx*(map===1?.31:18.99),sz*(map===1?11.9:6.5),(map===1?sx:-sx)*Math.PI/2,0,j%2?5:4);
  else {object(sx*5.55,sz*.41,sz*Math.PI/2-Math.PI/2,0,4);object(sx*.41,sz*5.5,sx*Math.PI/2,0,5)}
@@ -661,8 +806,17 @@ function build(list){
  const block=(w,lo,hi,depth,offset,color)=>addBox(x-w,x+w,z+offset-depth/2,z+offset+depth/2,lo,hi,color);
  block(1.64,0,1.08,.19,-.37,'#243953');
  block(1.88,1.06,1.29,1.16,0,paint);
- block(1.76,1.29,2.08,.21,-.44,paint);
- block(1.79,2.08,2.21,.25,-.44,'#ffc449');
+ if(map===3){
+  block(1.74,1.29,1.6,.26,-.44,'#d6a362');
+  block(1.46,1.6,1.9,.26,-.44,'#145d76');
+  block(1.11,1.9,2.12,.26,-.44,'#ffc449');
+ }else if(map===4){
+  block(1.78,1.29,1.58,.31,-.44,'#fff1cf');
+  for(let i=-2;i<=2;i++)addBox(x+i*.69-.33,x+i*.69+.33,z-.58,z-.27,1.58,2.14-Math.abs(i)*.1,i%2?'#ef396e':'#743724');
+ }else{
+  block(1.76,1.29,2.08,.21,-.44,paint);
+  block(1.79,2.08,2.21,.25,-.44,'#ffc449');
+ }
  keeps.push([x-2,x+2,z-1,z+3,0])
  }
  if(list)for(const[x,z,y,s,hex,p,k,yaw]of list)addProp({x,z,y,s,hex,p,k,yaw});
@@ -695,19 +849,33 @@ let yaw=0,pitch=.35;const keys={},stick={x:0,y:0};
 const marker=new T.Mesh(new T.ConeGeometry(.15,.3,4),new T.MeshBasicMaterial({color:0xffc21f}));const shade=A.contact(.7);scene.add(shade);let squash=0,lift=0,dist=5;marker.rotation.x=Math.PI;scene.add(marker);marker.visible=false;
 const dims=()=>me.s<0?{r:.42,h:1.3}:{r:SHAPES[me.s].r*SIZES[me.k],h:SHAPES[me.s].h*SIZES[me.k]};
 function dress(){if(me.g){clearLayer(me.g);scene.remove(me.g)}me.g=me.s<0?critter(me.hex):shapeMesh(me);squash=.35;me.g.rotation.y=me.yaw;scene.add(me.g);
- $('chip').style.background=me.hex;[...$('shapes').children].forEach((b,i)=>b.setAttribute('aria-pressed',i-1==me.s))}
-let quizMenu=true,quizNow=true,quiz=null,open8=new Set(),right=0,tried=0;const asked={};try{quizMenu=localStorage.getItem('shape-hide-quiz')!='off'}catch(e){}
+ if(!$('bodyPalette').hidden)syncPalette();$('chip').style.background=me.hex;[...$('shapes').children].forEach((b,i)=>b.setAttribute('aria-pressed',i-1==me.s))}
+let quizMenu=true,quizNow=true,quiz=null,open8=new Set(),right=0,tried=0;const asked={},lastQuestion={};try{quizMenu=localStorage.getItem('shape-hide-quiz')!='off'}catch(e){}
 function locks(){[...$('shapes').children].forEach((b,i)=>b.classList.toggle('lock',i>0&&quizNow&&!open8.has(i-1)))}
 const quizLine=()=>tried?`\n도형 퀴즈 ${tried}문제 중 ${right}개 맞힘`:'';
 function closeQuiz(){quiz=null;$('quiz').hidden=true}
 // 한 도형의 문제를 다 풀 때까지 같은 문제가 다시 나오지 않는다
 function ask(s,copy=false){const name=SHAPES[s].name,B=(window.QUIZ||{})[name]||[];if(!B.length){if(copy)return toast("복사 문제를 불러오지 못했어요.");open8.add(s);return setShape(s)}
- let L=asked[name];if(!L||!L.length)L=asked[name]=B.map((_,i)=>i).sort(()=>Math.random()-.5);const [q,a,b,c,why]=B[L.pop()];quiz={s,copy};for(const k in keys)keys[k]=0;stick.x=stick.y=0;
+ let L=asked[name];if(!L||!L.length){
+  L=asked[name]=B.map((_,i)=>i);
+  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+  if(L.length>1&&L[L.length-1]===lastQuestion[name])L.unshift(L.pop())
+ }
+ const index=L.pop();lastQuestion[name]=index;
+ const [q,a,b,c,why]=B[index];const current=quiz={s,copy};for(const k in keys)keys[k]=0;stick.x=stick.y=0;
  $('qs').innerHTML=SHAPES[s].svg;$('qt').textContent=copy?name+" 한 문제 더 맞히면 두 개로 복사!":name+" 퀴즈를 맞히면 변신!";$('qq').textContent=q;$('qw').textContent='';$('qn').hidden=true;$('qx').textContent='그만두기';$('qa').textContent='';
- for(const t of[a,b,c].sort(()=>Math.random()-.5)){const o=document.createElement('button');o.textContent=t;o.dataset.a=t==a?1:'';o.onclick=()=>{if(!quiz||quiz.done)return;quiz.done=true;tried++;const ok=t==a;for(const e of $('qa').children)if(e.dataset.a)e.className='ok';if(!ok)o.className='no';$('qw').textContent=(ok?'정답! ':'아쉬워요. ')+why;
-   if(ok){right++;open8.add(s);locks();beep(660,.2,0,1320);const mine=quiz;setTimeout(()=>{if(quiz==mine){closeQuiz();if(mine.copy)copyNow();else setShape(s)}},1300)}else{beep(260,.25,0,180);$('qn').hidden=false}};$('qa').append(o)}
+ for(const t of[a,b,c].sort(()=>Math.random()-.5)){const o=document.createElement('button');o.textContent=t;o.dataset.a=t==a?1:'';o.onclick=()=>{if(quiz!==current||current.done)return;current.done=true;tried++;const ok=t==a;for(const e of $('qa').children)if(e.dataset.a)e.className='ok';if(!ok)o.className='no';$('qw').textContent=(ok?'정답! ':'아쉬워요. ')+why;
+   if(ok){right++;open8.add(s);locks();beep(660,.2,0,1320);const mine=quiz;setTimeout(()=>{if(quiz==mine){closeQuiz();if(mine.copy)copyNow();else setShape(s)}},1300)}else{
+    beep(260,.25,0,180);
+    if(copy){$('qn').hidden=false}
+    else{
+     $('qt').textContent=name+' · 잠시 후 다음 문제로 넘어가요';
+     for(const choice of $('qa').children)choice.disabled=true;
+     setTimeout(()=>{if(quiz===current&&active())ask(s,false)},2400)
+    }
+   }};$('qa').append(o)}
  $('quiz').hidden=false}
-$('qn').onclick=()=>quiz&&ask(quiz.s,quiz.copy);$('qx').onclick=()=>{pendingFit=null;closeQuiz()};
+$('qn').onclick=()=>{if(quiz?.copy&&quiz.done&&!$('qn').hidden)ask(quiz.s,true)};$('qx').onclick=()=>{pendingFit=null;closeQuiz()};
 function setShape(s){if(state!='prep'&&state!='hunt')return;if(quiz)return;cancelPlan();if(twin)return toast('다른 도형으로 바꾸려면 하나로 모아 주세요.');if(locked){toast('먼저 떼기를 눌러 주세요.');return}if(me.s==s)return;if(s>=0&&quizNow&&!open8.has(s))return ask(s);me.lines='';me.s=s;me.yaw=s<0?yaw:0;me.moving=.6;puff(me.x,me.y+.6,me.z,me.hex,8);beep(s<0?300:520,.09);dress();if(s>=0)toast(SHAPES[s].name+'(으)로 변신!'.replace('(으)로',josa(SHAPES[s].name)))}
 const josa=w=>{const c=(w.charCodeAt(w.length-1)-44032)%28;return c&&c!=8?'으로':'로'};
 function collide(o,r,h,fly){for(let n=0;n<3;n++)for(const s of solids){if(o.y>=s.y1-(s.r?.12:.5)||o.y+h<=s.y0||s.slab&&!s.r&&o.y<s.y0)continue;
@@ -743,7 +911,7 @@ let tt;function toast(s,ms=1700){$('toast').textContent=s;$('toast').classList.a
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 
 /* ===== 진행 ===== */
-const show=(...ids)=>{closePen();cancelPlan();pendingFit=null;outline.visible=false;closeQuiz();for(const i of['hud','panel','stick','jump','menu','cover','lobby'])$(i).hidden=!ids.includes(i)};
+const show=(...ids)=>{hidePalette();closePen();cancelPlan();pendingFit=null;outline.visible=false;closeQuiz();for(const i of['hud','panel','stick','jump','menu','cover','lobby'])$(i).hidden=!ids.includes(i)};
 function reset(list){closePen();me.lines='';merge();me.roll=0;marks.length=0;me.wcd=0;avs.clear();for(const k in keys)keys[k]=0;stick.x=stick.y=0;$('knob').style.transform='';$('cover').classList.remove('clear');build(list);const sp=MAPS[map].spawn;Object.assign(me,{x:sp[0],y:0,sy:0,z:sp[1],vy:0,s:-1,hex:'#ffffff',p:0,k:1,yaw:sp[2]+Math.PI,moving:0,sus:0,camo:0});yaw=sp[2];pitch=.35;dist=5;lift=0;score=0;dress();me.g.visible=false;marker.visible=false}
 function menu(){net&&net.leave();$('go').hidden=false;$('quit').textContent='그만하기';mode='hide';state='menu';reset();fit();show('menu');cast();document.body.classList.remove('seek');bestLine()}
 // 첫 화면에 서 있는 배우들
@@ -803,7 +971,9 @@ function whistle(){if(state!='hunt'||me.wcd>0)return;if(mode=='net'){me.wcd=6;ne
 function tap(px,py){ray.setFromCamera({x:px/innerWidth*2-1,y:1-py/innerHeight*2},cam);const hit=ray.intersectObjects(world.children.filter(o=>o.visible&&o.userData.hex&&!(aiming&&o.material?.transparent&&o.material.opacity<.4))).find(h=>h.distance<90);if(!hit){if(aiming)toast('가까운 벽이나 기물을 눌러 주세요.');return}let top=hit.object;while(!top.userData.hex)top=top.parent;const u=top.userData;
  if(state=='prep'||state=='hunt'){
  if(aiming)return pickPlane(hit,u,top);
- me.hex=u.hex;fling(hit.point,u.hex);me.moving=Math.max(me.moving,.3);dress();beep(640,.07);if(locked)squash=0;if(state=='prep')toast('색을 복사했어요',800)}
+ const colors=hit.object.geometry?.attributes?.color;
+ me.hex=colors&&hit.face?'#'+new T.Color().fromBufferAttribute(colors,hit.face.a).getHexString():u.hex;
+ fling(hit.point,me.hex);me.moving=Math.max(me.moving,.3);dress();beep(640,.07);if(locked)squash=0;if(state=='prep')toast('색을 복사했어요',800)}
  if(state=='seek'){
  if(!isHunter()||fireWait>0)return;
  if(ink<=0)return toast('물감을 채우는 중이에요',900);
@@ -944,7 +1114,34 @@ net=window.Net({acceptDock,gap,rejectDock:id=>{if(twin?.data.dock===id)merge();i
 
 /* ===== 버튼과 키 ===== */
 const active=()=>state=='prep'||state=='hunt';
-const act={small(){resizePart(-1)},big(){resizePart(1)},turn(){if(locked)me.roll=((me.roll||0)+1)%24;else me.yaw+=Math.PI/12;bump()},pat(){me.p=(me.p+1)%3;bump();toast(PATS[me.p],700)},whistle,chipb(){me.hex='#ffffff';bump()}};
+function hidePalette(){$('bodyPalette').hidden=true;$('chipb').setAttribute('aria-expanded','false')}
+function syncPalette(){
+ $('bodyColor').value=me.hex;
+ for(const b of $('swatches').children)b.setAttribute('aria-pressed',String(b.dataset.hex===me.hex.toLowerCase()))
+}
+function pickBody(color){
+ if(!active()||drawing||quiz||!/^#[0-9a-f]{6}$/i.test(color))return;
+ me.hex=color;cancelPlan();dress();squash=0;me.moving=Math.max(me.moving,.3)
+}
+function togglePalette(){
+ if(!$('bodyPalette').hidden)return hidePalette();
+ if(drawing||quiz)return;
+ cancelPlan();
+ const zone=MAPS[map].z[zoneOf(me.x,me.z)],colors=[zone[0],zone[1],...zone[2],'#ffffff','#ffe2b6','#f7bc39','#a05d35','#233653','#ed5369','#f395bb','#9063dc','#347fc3','#33b692','#293123'];
+ const el=$('swatches');el.textContent='';
+ const names=['바닥','벽','주변 도형 1','주변 도형 2','주변 도형 3','흰색','크림색','노랑','갈색','남색','빨강','분홍','보라','파랑','초록','검정'];
+ const seen=new Set();
+ colors.forEach((color,i)=>{
+ if(seen.size>=15||seen.has(color))return;seen.add(color);
+ const b=document.createElement('button');b.dataset.hex=color;b.style.backgroundColor=color;b.title=names[i]+' '+color;b.setAttribute('aria-label',b.title);
+ b.onclick=()=>pickBody(color);el.append(b)
+ });
+ $('bodyPalette').hidden=false;$('chipb').setAttribute('aria-expanded','true');syncPalette()
+}
+$('whiteBody').onclick=()=>pickBody('#ffffff');$('colorDone').onclick=hidePalette;
+$('bodyColor').onchange=e=>pickBody(e.target.value);
+document.addEventListener('pointerdown',e=>{if(!$('bodyPalette').hidden&&!e.target.closest('#bodyPalette,#chipb'))hidePalette()},true);
+const act={small(){resizePart(-1)},big(){resizePart(1)},turn(){if(locked)me.roll=((me.roll||0)+1)%24;else me.yaw+=Math.PI/12;bump()},pat(){me.p=(me.p+1)%3;bump();toast(PATS[me.p],700)},whistle,chipb(){togglePalette()}};
 const bump=()=>{cancelPlan();me.moving=Math.max(me.moving,.3);dress();if(locked)squash=0;beep(480,.05)};
 for(const k in act)$(k).onclick=()=>{if(active())act[k]()};
 $('shapes').innerHTML=[{name:'원래 모습',svg:'<path d="M16 3c14 0 14 22 8 25H8C2 25 2 3 16 3z"/><circle cx="11" cy="13" r="3" fill="#fff"/><circle cx="21" cy="13" r="3" fill="#fff"/>'},...SHAPES].map((s,i)=>`<button aria-label="${s.name}" title="${s.name} (${i})"><svg viewBox="0 0 32 32">${s.svg}</svg></button>`).join('');
@@ -954,9 +1151,9 @@ group('maps',MAPS,()=>map,i=>{map=i;menu()});group('levels',LEVELS,()=>level,i=>
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>b.dataset.mode=='net'?lobby():play(b.dataset.mode));
 $('skip').onclick=()=>{if(state!='prep')return;if(mode=='net'){net.toHost({t:'ready'});$('skip').hidden=true;toast('좋아요! 다른 친구를 기다려요')}else endPrep()};let sure=0;$('quit').onclick=()=>{if(mode=='net'&&net.host&&(!sure||performance.now()-sure>3000)){sure=performance.now();return toast('방장이 나가면 방이 닫혀요. 한 번 더 누르면 나가요',2800)}menu()};$('home').onclick=menu;$('go').onclick=()=>onGo&&onGo();
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&state!='menu')b.blur()});
-addEventListener('keydown',e=>{if(drawing){if(e.code==='Escape')closePen();return}if(!['prep','hunt','seek'].includes(state)||e.ctrlKey||e.metaKey)return;keys[e.code]=1;if(/^(Space|Arrow)/.test(e.code)&&!(e.target.closest&&e.target.closest('button')))e.preventDefault();if(quiz){keys[e.code]=0;if(e.code=='Escape'){pendingFit=null;closeQuiz()}}if(e.repeat)return;
+addEventListener('keydown',e=>{if(!$('bodyPalette').hidden){if(e.code==='Escape')hidePalette();return}if(drawing){if(e.code==='Escape')closePen();return}if(!['prep','hunt','seek'].includes(state)||e.ctrlKey||e.metaKey)return;keys[e.code]=1;if(/^(Space|Arrow)/.test(e.code)&&!(e.target.closest&&e.target.closest('button')))e.preventDefault();if(quiz){keys[e.code]=0;if(e.code=='Escape'){pendingFit=null;closeQuiz()}}if(e.repeat)return;
  if(quiz&&!/^(Digit|Numpad)/.test(e.code))return;
- if(e.code=='KeyB'&&active())return useDock();if(active()&&e.code=='KeyC')return askCopy();if(e.code=='Escape')cancelPlan();if(state=='seek'&&e.code=='KeyG')scanArea();if(e.code=='Space'){if(isHunter())tap(innerWidth/2,innerHeight/2);else jump()}const n=/^(?:Digit|Numpad)([0-8])$/.exec(e.code);if(n){if(quiz){if(n[1]>0&&n[1]<4)$('qa').children[n[1]-1].click()}else setShape(n[1]-1)}
+ if(e.code=='KeyP'&&active())return togglePalette();if(e.code=='KeyB'&&active())return useDock();if(active()&&e.code=='KeyC')return askCopy();if(e.code=='Escape')cancelPlan();if(state=='seek'&&e.code=='KeyG')scanArea();if(e.code=='Space'){if(isHunter())tap(innerWidth/2,innerHeight/2);else jump()}const n=/^(?:Digit|Numpad)([0-8])$/.exec(e.code);if(n){if(quiz){if(n[1]>0&&n[1]<4)$('qa').children[n[1]-1].click()}else setShape(n[1]-1)}
  const a={KeyQ:'small',KeyE:'big',KeyR:'turn',KeyT:'pat',KeyF:'whistle'}[e.code];if(a&&active())act[a]()});
 addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 
