@@ -1,16 +1,18 @@
 /* 도형 숨바꼭질: 같이하기 (방 코드로 연결). 방장 기기가 심판을 본다.
    학생 기기 → 방장: join, me, shot, whistle, ready / 방장 → 모두: room, start, pos, hunt, found, splat, peek, end */
 window.Net=function(G){
-const PRE='dohyeong-sumbakkokjil-v31parts-',MAX=30,now=()=>performance.now(),num=(v,a,b)=>{v=+v;return v>=a&&v<=b?v:v>b?b:a},r2=v=>Math.round(v*100)/100;
+const PRE='dohyeong-sumbakkokjil-v32lines-',MAX=30,now=()=>performance.now(),num=(v,a,b)=>{v=+v;return v>=a&&v<=b?v:v>b?b:a},r2=v=>Math.round(v*100)/100;
 const clean=s=>String(s??'').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,8)||'친구';
 let peer=null,host=false,conn=null,myId=0,players=new Map(),nextId=1,phase='lobby',until=0,opts=null,lastMe='',lastAll=0,lastHost=0,hintAt=0,timer=null,code='',playing=false,nick='',again=0,token=0,lastTick=0;
 const send=(c,m)=>{try{if(c&&c.open)c.send(m)}catch(e){}};
 const all=(m,not)=>{for(const p of players.values())if(p.c&&p.id!=not)send(p.c,m)};
 const list=()=>[...players.values()].map(p=>({id:p.id,name:p.name,role:p.role,watch:p.watch}));
 // 남의 기기에서 온 값은 범위를 확인하고 쓴다
-const unpackPart=a=>({x:num(a[0],-27,27),y:num(a[1],0,14),z:num(a[2],-27,27),s:Math.round(num(a[3],-1,7)),hex:/^#[0-9a-f]{6}$/i.test(a[4])?a[4]:'#ffffff',p:Math.round(num(a[5],0,2)),k:Math.round(num(a[6],0,2)),yaw:num(a[7],-1e4,1e4),mv:a[8]?1:0,dock:Number.isInteger(a[9])&&a[9]>0&&a[9]<=41?a[9]:0,roll:Math.round(num(a[10]||0,0,23))});
-const packPart=s=>[r2(s.x),r2(s.y),r2(s.z),s.s,s.hex,s.p,s.k,r2(s.yaw),s.mv?1:0,s.dock||0,s.roll||0];
-const state=a=>({...unpackPart(a),pair:Array.isArray(a[11])?unpackPart(a[11]):null});
+// Each record is six hex color digits, one width index and four hex bytes.
+const validLines=s=>typeof s==='string'&&s.length<=180&&/^(?:[0-9a-fA-F]{6}[012][0-9a-fA-F]{8})*$/.test(s)?s:'';
+const unpackPart=a=>({x:num(a[0],-27,27),y:num(a[1],0,14),z:num(a[2],-27,27),s:Math.round(num(a[3],-1,7)),hex:/^#[0-9a-f]{6}$/i.test(a[4])?a[4]:'#ffffff',p:Math.round(num(a[5],0,2)),k:Math.round(num(a[6],0,2)),yaw:num(a[7],-1e4,1e4),mv:a[8]?1:0,dock:Number.isInteger(a[9])&&a[9]>0&&a[9]<=41?a[9]:0,roll:Math.round(num(a[10]||0,0,23)),lines:validLines(a[11])});
+const packPart=s=>[r2(s.x),r2(s.y),r2(s.z),s.s,s.hex,s.p,s.k,r2(s.yaw),s.mv?1:0,s.dock||0,s.roll||0,s.lines||''];
+const state=a=>({...unpackPart(a),pair:Array.isArray(a[12])?unpackPart(a[12]):null});
 const pack=s=>[...packPart(s),s.pair?packPart(s.pair):null];
 
 /* ----- 방장 ----- */
